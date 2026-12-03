@@ -35,6 +35,7 @@
       document.title = "Palaestra Bali · The padel programme · February 2027";
     }
     if (P === "/404") walk({ "© 2025": "© 2026" });
+    if (P === "/faq") faq();
     if (P === "/form/thank-you-form") thanks();
   }
 
@@ -65,6 +66,28 @@
       '<a class="btn ghost" href="/weeks-2027">See the 2027 weeks</a>' +
       '<p class="fine">Palaestra · Play with purpose · contact@palaestra.fr</p></div>';
     document.body.appendChild(d); window.scrollTo(0, 0);
+  }
+
+
+  var FAQ_UPD = {"How much does a Palaestra padel experience cost?": "Group weeks are priced per person, coaching only: €2,300 for the five-day weeks (Dubai, Bangkok), €2,500 for the seven-day weeks (Bali, Koh Samui, Phuket, Da Nang) and $3,990 in Miami. Two players booking together get 10% off each, three get 15% off each. Tailor-made experiences start from €2,100 per person: the tailor-made page gives you an indicative price in one minute, and a firm quote follows within 24 hours of a short call.", "Where and when are the 2027 Palaestra weeks?": "Dubai, 25 to 29 January (5 days). Bali, 21 to 28 February (7 days). Koh Samui, 11 to 17 March (7 days). Phuket, 4 to 10 April (7 days). Miami, 12 to 16 April (5 days). Bangkok, 13 to 17 May (5 days). Da Nang, Vietnam, 14 to 20 June (7 days). Dubai, 13 to 17 September (5 days). All eight weeks are open: reserve with a €500 deposit, fully refundable if the group is not right for you.", "What level do I need to join a Palaestra experience?": "The group weeks are built for low intermediate to high intermediate players. Your player card, two minutes before you book, places you in a balanced group of three players per coach, and your coach confirms it on day 1. Beginners and advanced players: Florent builds the right group or a tailor-made week with you on a short call.", "How do I book a place?": "Three steps: (1) pick your week and fill in your player card, two minutes; (2) reserve with a €500 deposit, one deposit for your whole group, fully refundable if the group is not right for you; (3) Florent messages you on WhatsApp within one working day to introduce your coach and your group. The balance is due 45 days before the week. Prefer to talk first? Book a 15-minute call with Florent.", "What if I can't make my week?": "You never lose your place. If your plans change, your deposit and your place move to any other 2027 week, free of charge. Tell us as early as you can so we can rebalance the groups."};
+  var FAQ_NEW = [["How does the €500 deposit work?", "It holds your place for the whole group, not per player. It is fully refundable if the group is not right for you, and it moves to any other 2027 week if your plans change. The balance is due 45 days before the week."], ["Is there a price for friends or couples?", "Yes. Two players booking together get 10% off each, three players get 15% off each, and you train in the same group. One deposit covers all of you."], ["How do I pay?", "By card, Apple Pay or Google Pay through Stripe, a secure payment page. The deposit is in euros; the Miami week is priced in US dollars."]];
+  function faq() { // aligned with the booking path (03/12/2026); the JSON-LD is updated in the page settings
+    var ds = [].slice.call(document.querySelectorAll("details")), book = null;
+    ds.forEach(function (d) {
+      var sm = d.querySelector("summary"); if (!sm) return; var q = sm.textContent.trim().replace(/’/g, "'"); var a = FAQ_UPD[q];
+      if (q === "How do I book a place?") book = d;
+      if (a) { var b = [].slice.call(d.children).filter(function (x) { return x !== sm; }); if (b.length) { b[0].textContent = a; b.slice(1).forEach(function (x) { x.remove(); }); } }
+    });
+    if (book && !document.querySelector(".pv2-q")) {
+      var after = book;
+      FAQ_NEW.forEach(function (q) {
+        var d = book.cloneNode(true); d.classList.add("pv2-q"); d.removeAttribute("open");
+        var sm = d.querySelector("summary"), b = [].slice.call(d.children).filter(function (x) { return x !== sm; });
+        var qn = sm.querySelector("span,h2,h3,div") || sm; qn.textContent = q[0];
+        if (b.length) { b[0].textContent = q[1]; b.slice(1).forEach(function (x) { x.remove(); }); }
+        after.parentNode.insertBefore(d, after.nextSibling); after = d;
+      });
+    }
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
