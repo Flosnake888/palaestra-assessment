@@ -47,7 +47,9 @@
   }
   function card() {
     var r = SHOTS.map(function (s, i) { return { s: s, v: st.shots[i] }; });
-    var hi = r.slice().sort(function (a, b) { return b.v - a.v; }).slice(0, 2), lo = r.slice().sort(function (a, b) { return a.v - b.v; }).slice(0, 2);
+    var hi = r.slice().sort(function (a, b) { return b.v - a.v; }).filter(function (x) { return x.v >= 2; }).slice(0, 2);
+    var lo = r.slice().sort(function (a, b) { return a.v - b.v; }).filter(function (x) { return hi.indexOf(x) < 0; }).slice(0, 2);
+    if (!hi.length) hi = [{ s: "Still being built: your coach finds your base shot on day 1", v: 0 }];
     return { hi: hi, lo: lo, pat: PAT[st.ans.lose] };
   }
   function complete() { for (var i = 0; i < QS.length; i++) if (st.ans[QS[i].k] == null) return false; for (i = 0; i < SHOTS.length; i++) if (st.shots[i] == null) return false; return st.goals.length > 0; }
