@@ -7,10 +7,18 @@
   if (window.__palBook) return; window.__palBook = 1;
   var SITE = "688093368e313e020c265a67", FORM = { name: "Weeks 2027", pageId: "6aea93d44d56279d94e1ea84", elementId: "fcbe17f3-24e1-7f88-276a-21cb5be139f1" };
   var CAL = "https://calendly.com/contact-palaestra/30min";
+  var IMG = "https://cdn.prod.website-files.com/688093368e313e020c265a67/";
+  // All eight 2027 weeks are open (Florent, 03/12/2026). "left" only where Florent gave the number.
   var WEEKS = [
-    { id: "dxb1", city: "Dubai", dates: "25–29 January 2027", label: "Dubai, 25-29 Jan 2027", days: 5, club: "Padel One", price: 2300, left: 3, dep: "https://book.stripe.com/fZucN68TReSqf0xfJI5EY0N", img: "https://cdn.prod.website-files.com/688093368e313e020c265a67/6aea900670bb620bbe0bc27d_card-dubai.webp" },
-    { id: "bali", city: "Bali", dates: "21–28 February 2027", label: "Bali, 21-28 Feb 2027", days: 7, club: "Oasis", price: 2500, left: 4, dep: "https://book.stripe.com/7sY7sM5HF39I6u12WW5EY0O", img: "https://cdn.prod.website-files.com/688093368e313e020c265a67/6aea900575990bdd5f8517fb_card-bali.webp" },
-    { id: "dxb9", city: "Dubai", dates: "13–17 September 2027", label: "Dubai, 13-17 Sep 2027", days: 5, club: "Padel One", price: 2300, left: 6, dep: "https://book.stripe.com/00w28s4DBfWucSpcxw5EY0R", img: "https://cdn.prod.website-files.com/688093368e313e020c265a67/6aea900670bb620bbe0bc27d_card-dubai.webp" }];
+    { id: "dxb1", city: "Dubai", dates: "25–29 January 2027", label: "Dubai, 25-29 Jan 2027", days: 5, club: "Padel One", price: 2300, left: 3, dep: "https://book.stripe.com/fZucN68TReSqf0xfJI5EY0N", img: IMG + "6aea900670bb620bbe0bc27d_card-dubai.webp" },
+    { id: "bali", city: "Bali", dates: "21–28 February 2027", label: "Bali, 21-28 Feb 2027", days: 7, club: "Oasis", price: 2500, left: 4, dep: "https://book.stripe.com/7sY7sM5HF39I6u12WW5EY0O", img: IMG + "6aea900575990bdd5f8517fb_card-bali.webp" },
+    { id: "samui", city: "Koh Samui", dates: "11–17 March 2027", label: "Koh Samui, 11-17 Mar 2027", days: 7, price: 2500, dep: "https://buy.stripe.com/aFa4gAda7bGe2dLbts5EY15", img: IMG + "6aea90064641cbf9682b6ea1_card-samui.webp" },
+    { id: "phuket", city: "Phuket", dates: "4–10 April 2027", label: "Phuket, 4-10 Apr 2027", days: 7, price: 2500, dep: "https://buy.stripe.com/00w5kE7PN25E3hP4105EY16", img: IMG + "6aea9006e5a2130979c2d6dd_card-phuket.webp" },
+    { id: "miami", city: "Miami", dates: "12–16 April 2027", label: "Miami, 12-16 Apr 2027", days: 5, price: 3990, cur: "$", dep: "https://buy.stripe.com/bJe3cw3zx6lUf0xfJI5EY17", img: IMG + "6aea9006bc0a19cfed1cca96_card-miami.webp" },
+    { id: "bkk", city: "Bangkok", dates: "13–17 May 2027", label: "Bangkok, 13-17 May 2027", days: 5, price: 2300, dep: "https://buy.stripe.com/dRm8wQ4DB4dMg4B7dc5EY18", img: IMG + "6aea900575990bdd5f851813_card-bangkok.webp" },
+    { id: "danang", city: "Da Nang", dates: "14–20 June 2027", label: "Da Nang, 14-20 Jun 2027", days: 7, price: 2500, dep: "https://buy.stripe.com/cNibJ22vt39Ig4Bapo5EY19", img: IMG + "6aea90053f8d23da0e31f8bc_card-danang.webp" },
+    { id: "dxb9", city: "Dubai", dates: "13–17 September 2027", label: "Dubai, 13-17 Sep 2027", days: 5, club: "Padel One", price: 2300, left: 6, dep: "https://book.stripe.com/00w28s4DBfWucSpcxw5EY0R", img: IMG + "6aea900670bb620bbe0bc27d_card-dubai.webp" }];
+  window.PAL_WEEKS = WEEKS;
   var LINKID = { fZucN68TReSqf0xfJI5EY0N: "dxb1", "14AdRa4DBcKi7y58hg5EY0Q": "dxb1", "7sY7sM5HF39I6u12WW5EY0O": "bali", "00w28s4DBfWucSpcxw5EY0R": "dxb9" };
   var PARTY = [{ n: 1, l: "Just me", s: "We match you with players of your level", d: 0 }, { n: 2, l: "Me and a partner", s: "Same group, same court, you train as a pair", d: 0.10 }, { n: 3, l: "Three of us", s: "Your own court and your own coach all week", d: 0.15 }];
   var LV = [{ l: "Beginner", d: "I am learning the basics and the walls" }, { l: "Low intermediate", d: "I rally, the walls and the net are still hard" }, { l: "Intermediate", d: "I hold rallies and use the glass, the overheads come and go" }, { l: "High intermediate", d: "I build points, play bandeja and vibora, I compete at club level" }, { l: "Advanced", d: "I win club tournaments and play regional or national events" }];
@@ -35,7 +43,8 @@
   function reset(week, join) { st = { step: join ? 1 : 0, week: week || null, party: 1, lv: null, ans: {}, shots: {}, goals: [], next: null, join: join || null, sent: false }; }
   function W() { for (var i = 0; i < WEEKS.length; i++) if (WEEKS[i].id === st.week) return WEEKS[i]; return null; }
   function disc() { return PARTY[st.party - 1].d; }
-  function eur(n) { return "€" + Math.round(n).toLocaleString("en-GB"); }
+  function eur(n, c) { return (c || "€") + Math.round(n).toLocaleString("en-GB"); }
+  function cur() { var w = W(); return w && w.cur; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function track(ev, d) { try { window.gtag && gtag("event", ev, d || {}); } catch (e) {} }
   function fb(ev, d) { try { window.fbq && fbq("track", ev, d || {}); } catch (e) {} }
@@ -125,8 +134,8 @@
   // ---------- step 0: week and group ----------
   function s0() {
     var d = disc();
-    body.innerHTML = '<p class="eb">Your week</p><h1>Pick your week</h1><p class="lede">Nine players maximum per week, three per coach. Groups are built by level.</p><div class="st">' +
-      WEEKS.map(function (w) { var p = Math.round(w.price * (1 - d)); return '<button class="opt ' + (st.week === w.id ? "sel" : "") + '" data-w="' + w.id + '" type="button"><img src="' + w.img + '" alt=""><div class="g"><b>' + w.city + "</b><span>" + w.dates + " · " + w.days + " days · " + w.club + '</span><br><em class="pill">' + w.left + ' places left</em></div><div class="pr">' + (d ? "<s>" + eur(w.price) + "</s>" : "") + eur(p) + "</div></button>"; }).join("") +
+    body.innerHTML = '<p class="eb">Your week</p><h1>Pick your week</h1><p class="lede">All eight 2027 weeks are open. Nine players maximum per week, three per coach, groups built by level.</p><div class="st">' +
+      WEEKS.map(function (w) { var p = Math.round(w.price * (1 - d)); return '<button class="opt ' + (st.week === w.id ? "sel" : "") + '" data-w="' + w.id + '" type="button"><img src="' + w.img + '" alt=""><div class="g"><b>' + w.city + "</b><span>" + w.dates + " · " + w.days + " days" + (w.club ? " · " + w.club : "") + "</span>" + (w.left ? '<br><em class="pill">' + w.left + " places left</em>" : "") + '</div><div class="pr">' + (d ? "<s>" + eur(w.price, w.cur) + "</s>" : "") + eur(p, w.cur) + "</div></button>"; }).join("") +
       '</div><p class="eb">Who is coming?</p><div class="st">' +
       PARTY.map(function (p) { return '<button class="opt ' + (st.party === p.n ? "sel" : "") + '" data-p="' + p.n + '" type="button"><div class="g"><b>' + p.l + "</b><span>" + p.s + "</span></div>" + (p.d ? '<em class="pill" style="background:var(--forest)">-' + p.d * 100 + "% each</em>" : "") + "</button>"; }).join("") +
       '</div><p class="fine">Not sure about the dates? <a href="https://www.palaestra.fr/tailor-made" style="color:inherit">Build a tailor-made week</a>.</p>';
@@ -179,7 +188,7 @@
         '<p class="eb">Your place is unlocked</p><h2>What would you like to do?</h2><div class="st">' +
         '<button class="opt ' + (st.next === "book" ? "sel" : "") + '" data-n="book" type="button"><div class="g"><b>Reserve my place</b><span>€500 deposit' + (st.party > 1 ? " for the whole group" : "") + ", fully refundable if the group is not right for you. Balance 45 days before the week.</span></div></button>" +
         '<button class="opt ' + (st.next === "call" ? "sel" : "") + '" data-n="call" type="button"><div class="g"><b>Talk to Florent first</b><span>A 15-minute call about the week, the group and your goals. No payment at this stage.</span></div></button></div>' +
-        (st.next === "book" ? '<div class="sum"><div><span>' + w.city + ", " + w.dates.replace(/ 20\d\d$/, "") + (st.party > 1 ? " × " + st.party : "") + "</span><span>" + eur(t.base + t.save) + "</span></div>" + (t.save ? "<div><span>Group discount -" + disc() * 100 + "%</span><span>-" + eur(t.save) + "</span></div>" : "") + "<div><span>Total for the week</span><span>" + eur(t.base) + '</span></div><div class="t"><span>Due today</span><span>€500</span></div></div>' : "") +
+        (st.next === "book" ? '<div class="sum"><div><span>' + w.city + ", " + w.dates.replace(/ 20\d\d$/, "") + (st.party > 1 ? " × " + st.party : "") + "</span><span>" + eur(t.base + t.save, cur()) + "</span></div>" + (t.save ? "<div><span>Group discount -" + disc() * 100 + "%</span><span>-" + eur(t.save, cur()) + "</span></div>" : "") + "<div><span>Total for the week</span><span>" + eur(t.base, cur()) + '</span></div><div class="t"><span>Due today</span><span>€500</span></div></div>' : "") +
         (st.next === "call" ? '<a class="btn blk" href="' + calUrl() + '" target="_blank" rel="noopener" id="pb-cal">Pick a time with Florent</a><p class="fine">Your player card goes to Florent, so the call starts from your game.</p>' : ""));
     body.querySelector("#pb-bk").onclick = function () { go(1); };
     on("[data-n]", function (b) { st.next = b.dataset.n; });
@@ -196,7 +205,7 @@
     body.innerHTML = '<button class="back" type="button" id="pb-bk">← Player card</button><p class="eb">Last step</p><h1>' + (st.join ? "Where can Florent reach you?" : "Where do we send your confirmation?") + '</h1><p class="lede">Florent messages you on WhatsApp within one working day to introduce your coach and your group.</p>' +
       '<form id="pb-f" novalidate><label for="pb-fn">First name</label><input id="pb-fn" autocomplete="given-name" required><label for="pb-em">Email</label><input id="pb-em" type="email" autocomplete="email" required><label for="pb-wa">WhatsApp</label><input id="pb-wa" type="tel" autocomplete="tel" placeholder="+971 50 123 4567" required>' +
       (n ? '<p class="eb">Your partner' + (n > 1 ? "s" : "") + '</p><p class="lede" style="margin:0 0 4px;font-size:14px">They get a WhatsApp from Florent with their own player card to fill in. Nothing to pay for them today.</p>' + parts : "") +
-      (st.join ? "" : '<div class="sum"><div><span>' + w.city + ", " + w.dates + "</span><span>" + st.party + " player" + (st.party > 1 ? "s" : "") + "</span></div><div><span>Group</span><span>" + LV[st.lv].l + "</span></div>" + (t.save ? "<div><span>Group discount</span><span>-" + eur(t.save) + "</span></div>" : "") + "<div><span>Total for the week</span><span>" + eur(t.base) + "</span></div><div><span>Balance, 45 days before</span><span>" + eur(t.base - 500) + '</span></div><div class="t"><span>Due today' + (st.party > 1 ? " for the group" : "") + "</span><span>€500</span></div></div>" +
+      (st.join ? "" : '<div class="sum"><div><span>' + w.city + ", " + w.dates + "</span><span>" + st.party + " player" + (st.party > 1 ? "s" : "") + "</span></div><div><span>Group</span><span>" + LV[st.lv].l + "</span></div>" + (t.save ? "<div><span>Group discount</span><span>-" + eur(t.save, cur()) + "</span></div>" : "") + "<div><span>Total for the week</span><span>" + eur(t.base, cur()) + "</span></div><div><span>Balance, 45 days before</span><span>" + (cur() ? "the rest, in dollars" : eur(t.base - 500)) + '</span></div><div class="t"><span>Due today' + (st.party > 1 ? " for the group" : "") + "</span><span>€500</span></div></div>" +
         '<p class="fine">Secure payment by Stripe: card, Apple Pay, Google Pay. Deposit fully refundable if the group is not right for you, and it moves to any 2027 week.</p>') +
       '<p class="err" id="pb-e" hidden></p></form>';
     body.querySelector("#pb-bk").onclick = function () { go(2); };
@@ -210,7 +219,7 @@
     for (i = 0; i < st.party - 1 && !st.join; i++) { var pf = val("pb-pf" + i), pw = val("pb-pw" + i); if (pw.replace(/\D/g, "").length < 7) { e.hidden = false; e.textContent = "Please add the WhatsApp number of each partner, so Florent can send them their player card."; return; } partners.push((pf || "Partner") + " " + pw); }
     var w = W(), a = {}; try { a = JSON.parse(sessionStorage.getItem("pal_attr")) || {}; } catch (x) {}
     var goals = st.join ? "Partner player card (group booked by " + st.join + ") | " + cardText()
-      : "Deposit checkout started (/book) | Group of " + st.party + (st.party > 1 ? " (-" + disc() * 100 + "%, total " + eur(totals().base) + ")" : "") + (partners.length ? " | Partners: " + partners.join("; ") : "") + " | " + cardText();
+      : "Deposit checkout started (/book) | Group of " + st.party + (st.party > 1 ? " (-" + disc() * 100 + "%, total " + eur(totals().base, cur()) + ")" : "") + (partners.length ? " | Partners: " + partners.join("; ") : "") + " | " + cardText();
     var F = { Week: w.label, "First name": fn, Email: em, WhatsApp: wa, Level: LV[st.lv].l, Frequency: QS[1].o[st.ans.freq], Goals: goals.slice(0, 2500) };
     for (var k in a) if (k !== "captured") F[k] = String(a[k]).slice(0, 255);
     barBtn.disabled = true; barBtn.textContent = "One moment…";
@@ -234,8 +243,18 @@
   }
 
   // ---------- triggers ----------
+  function weekFromLabel(t) { t = (t || "").toLowerCase(); for (var i = 0; i < WEEKS.length; i++) if (t.indexOf(WEEKS[i].city.toLowerCase()) === 0 && (WEEKS[i].city !== "Dubai" || (/sep/.test(t) ? WEEKS[i].id === "dxb9" : WEEKS[i].id === "dxb1"))) return WEEKS[i].id; return null; }
+  function decorate() { // "Join" rows of /weeks-2027 and home cards become "Reserve"
+    [].forEach.call(document.querySelectorAll("button.w27-row[data-week]"), function (b) {
+      if (b.dataset.pb || !weekFromLabel(b.getAttribute("data-week"))) return; b.dataset.pb = 1;
+      var w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT, null), n; while ((n = w.nextNode())) if (n.nodeValue.trim() === "Join") n.nodeValue = "Reserve";
+    });
+  }
+  decorate(); setTimeout(decorate, 1500); setTimeout(decorate, 4000);
   function weekFromHref(h) { for (var id in LINKID) if (h.indexOf(id) > -1) return LINKID[id]; return null; }
   window.addEventListener("click", function (e) {
+    var r = e.target.closest && e.target.closest("button.w27-row[data-week], article.ph-wk a.js-apply[data-week]");
+    if (r && weekFromLabel(r.getAttribute("data-week"))) { e.preventDefault(); e.stopPropagation(); open(weekFromLabel(r.getAttribute("data-week"))); return; }
     var a = e.target.closest && e.target.closest('a[href*="book.stripe.com"],a[href*="#book"],[data-pal-book]'); if (!a) return;
     var wk = a.hasAttribute("data-pal-book") ? a.getAttribute("data-pal-book") || null : /#book/.test(a.getAttribute("href") || "") ? (a.getAttribute("href").split("#book-")[1] || null) : weekFromHref(a.href);
     if (a.href && /book\.stripe\.com/.test(a.href) && !wk) return; // other Stripe links stay as they are
