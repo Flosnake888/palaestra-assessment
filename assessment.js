@@ -17,7 +17,7 @@ var AREAS = [
 /* -- the seven profiles -- */
 var PATTERNS = {
   rusher:{name:"The Front-Court Rusher",
-    read:"You are a good front-court player who keeps losing the point before he gets to the front court.",
+    read:"You are a good front-court player who keeps losing the point before getting to the front court.",
     pts:["Your volleys are not the problem. What happens between being pushed back and getting the net back is.",
          "You take the ball early off the glass because staying back feels like losing.",
          "It is the most common profile between Playtomic 3.0 and 3.5, and the fastest to move."]},
