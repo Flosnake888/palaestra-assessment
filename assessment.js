@@ -173,8 +173,8 @@ var S = [
     {v:"no", b:"Not this year"}
    ]},
 
-  {id:"details", kind:"details", eyebrow:"Last thing", q:"Where do we send your Blueprint?",
-   help:"Florent writes every one of these himself. Yours comes back within 24 hours."},
+  {id:"details", kind:"details", eyebrow:"Last thing", q:"Where do we send your week?",
+   help:"You see it on screen right away. A copy goes to your inbox, so you can come back to it or show it to your partner."},
 
   {id:"verdict", kind:"verdict"}
 ];
@@ -385,6 +385,133 @@ function recapHTML(){
     items.map(esc).join(' <i>/</i> ')+'</p>';
 }
 
+
+/* -- v10 : sa semaine, construite sur ses reponses (ecran de fin + mail) -- */
+var THEMES = {
+  glass:   {t:"Defending from the back glass", d:"Reading the ball off the wall, letting it come, and getting out with a lob or a low ball instead of rushing it."},
+  overhead:{t:"Overheads that keep the net",   d:"Bandeja and vibora to hold your position, and the smash decision: when to finish, when to keep building."},
+  net:     {t:"Owning the net",                d:"Volley placement, the chiquita to the feet, and getting the net back once you have been pushed out."},
+  serve:   {t:"Serve and return",              d:"Starting every point without giving it away: serve placement, and a safe return low to the feet."},
+  pair:    {t:"Moving as a pair",              d:"Where to stand, moving up and back together, covering the middle, calling every ball."},
+  head:    {t:"Decisions under pressure",      d:"Choosing the right shot when it matters, and the twenty seconds between points that keep your level up in the third set."}
+};
+var AREA_THEME = {def_back:"glass", def_glass:"glass", bandeja:"overhead", smash:"overhead", net:"net", chiquita:"net", serve:"serve", reading:"head", comms:"pair"};
+var LOSE_THEME = {errors:"head", finish:"overhead", pushed:"glass", position:"pair", legs:"head"};
+var LOSE_SAID  = {errors:"you lose on unforced errors", finish:"you cannot finish the points you build",
+                  pushed:"you get pushed back and never get the net back", position:"you and your partner are not on the same page",
+                  legs:"you fade in the third set"};
+var DRILL = {
+  glass:"Back-glass feed. A partner throws 20 balls at your back glass. Let each one come off the wall to waist height before you hit, then play it high and deep, cross-court. Goal: 15 out of 20 back in play.",
+  overhead:"Bandeja to the corner. A partner lobs you 20 balls. Play a slow bandeja into the side-glass corner and stay at the net after it. Goal: 14 out of 20 without giving up your position.",
+  net:"Volley to the feet. At the net, a partner feeds you 20 balls. Volley low, to the feet or down the middle, never back at racket height. Goal: 15 out of 20 landing before the service line.",
+  serve:"Serve and return targets. 20 serves, 10 into the glass corner and 10 to the middle. Then 20 returns, low and cross-court. Goal: 15 out of 20 on each.",
+  pair:"The rope rule. Play ten points as if you and your partner were tied by a three-metre rope: up together, back together. Call mine or yours on every ball down the middle.",
+  head:"Three-ball reset. In your next match, after every error, play the next three balls deep and down the middle, no risk. And take your full twenty seconds between points."
+};
+var WEEKS = {
+  dubai:  {n:"Dubai, 25 to 29 January 2027",  days:5, price:"€2,300", dep:"fZucN68TReSqf0xfJI5EY0N", left:3},
+  bali:   {n:"Bali, 21 to 28 February 2027",  days:7, price:"€2,500", dep:"7sY7sM5HF39I6u12WW5EY0O", left:4},
+  samui:  {n:"Koh Samui, 11 to 17 March 2027", days:7, price:"€2,500", dep:"aFa4gAda7bGe2dLbts5EY15"},
+  phuket: {n:"Phuket, 4 to 10 April 2027",    days:7, price:"€2,500", dep:"00w5kE7PN25E3hP4105EY16"},
+  miami:  {n:"Miami, 12 to 16 April 2027",    days:5, price:"$3,990",       dep:"bJe3cw3zx6lUf0xfJI5EY17"},
+  bangkok:{n:"Bangkok, 13 to 17 May 2027",    days:5, price:"€2,300", dep:"dRm8wQ4DB4dMg4B7dc5EY18"},
+  danang: {n:"Da Nang, 14 to 20 June 2027",   days:7, price:"€2,500", dep:"cNibJ22vt39Ig4Bapo5EY19"}
+};
+var LEVEL_WORD = {improver:"improver", recreational:"recreational", intermediate:"intermediate", upper:"upper-intermediate",
+                  advanced:"advanced", high:"high-advanced", expert:"expert"};
+var WA = "https://wa.me/33783011408";
+
+function weekPlan(){
+  var R = A.ratings, used = {}, days = [];
+  function add(th, why){ if(th && !used[th] && days.length < 3){ used[th] = 1; days.push({th:th, why:why}); } }
+  if(A.lose) add(LOSE_THEME[A.lose], "You told us " + LOSE_SAID[A.lose] + ".");
+  AREAS.slice().sort(function(a,b){ return (R[a.k]||3) - (R[b.k]||3); }).forEach(function(a){
+    add(AREA_THEME[a.k], "You rated your " + a.n.toLowerCase() + " " + (R[a.k]||"-") + " out of 5.");
+  });
+  ["glass","overhead","pair"].forEach(function(t){ add(t, ""); });
+  var wk = WEEKS[A.camp] || null;
+  var weakest = AREAS.slice().sort(function(a,b){ return (R[a.k]||3) - (R[b.k]||3); }).slice(0,2);
+  var canBook = !!wk && A.level !== "improver" && A.level !== "expert" && A.budget !== "no";
+  var dep = wk ? "https://buy.stripe.com/" + wk.dep + "?client_reference_id=assess_" + A.camp +
+                 (A.em ? "&prefilled_email=" + encodeURIComponent(A.em) : "") : "";
+  return {days:days, wk:wk, weakest:weakest, drill:DRILL[days[0].th], canBook:canBook, dep:dep};
+}
+
+function planDays(P){
+  var list = [{t:"Your baseline", d:"On-court assessment and filmed match play. Your coach sets your three priorities for the week.", why:""}];
+  P.days.forEach(function(x){ list.push({t:THEMES[x.th].t, d:THEMES[x.th].d, why:x.why}); });
+  list.push({t:"Match day", d:"Coached matches at your level, a final filmed session to compare with day one, and your 90-day plan in the Palaestra app.", why:""});
+  return list;
+}
+
+/* version texte, envoyee dans le mail (via coach_brief, section marquee) */
+function planText(){
+  var P = weekPlan(), L = [];
+  var lab = ["Day 1","Day 2","Day 3","Day 4","Last day"];
+  L.push((A.fn ? A.fn + ", here" : "Here") + " is your week" + (P.wk ? ": " + P.wk.n : "") + ".");
+  L.push("");
+  L.push("Your profile: " + PATTERNS[detect()].name + ". " + PATTERNS[detect()].read);
+  L.push("");
+  planDays(P).forEach(function(d,k){
+    L.push(lab[k] + ". " + d.t + ". " + d.d + (d.why ? " (" + d.why + ")" : ""));
+  });
+  if(P.wk && P.wk.days === 7) L.push("A seven-day week adds more match play and a recovery day around these.");
+  L.push("");
+  L.push("Three players per court and the coach plays as the fourth, so you are in every point. Your group is matched to your level.");
+  L.push("");
+  L.push("One drill for this weekend: " + P.drill);
+  L.push("");
+  if(P.canBook){
+    L.push("Hold your place" + (P.wk.left ? " (" + P.wk.left + " places left)" : "") + " with a €500 deposit, fully refundable if the group is not right for you, and it covers your whole group if you come with friends:");
+    L.push(P.dep);
+    L.push("");
+  }
+  L.push("Rather talk it through first? Pick a slot with Florent: " + calUrl());
+  return L.join("\n");
+}
+
+function verdictHTML(){
+  var P = weekPlan(), pat = PATTERNS[detect()], R = A.ratings;
+  var lab = ["Day 1","Day 2","Day 3","Day 4","Last day"];
+  var days = planDays(P).map(function(d,k){
+    var key = k > 0 && k < 4;
+    return '<div class="w-day'+(key?' key':'')+'"><span class="w-n">'+lab[k]+'</span><div><b>'+esc(d.t)+'</b><p>'+esc(d.d)+'</p>'+
+      (d.why ? '<p class="w-why">'+esc(d.why)+'</p>' : '')+'</div></div>';
+  }).join("");
+  var lvl = LEVEL_WORD[A.level];
+  var cta = P.canBook
+    ? '<a class="sent" id="depCta" href="'+esc(P.dep)+'">Hold my place &middot; &euro;500</a>'+
+      '<p class="w-small">Fully refundable if the group is not right for you. One deposit covers your whole group.</p>'+
+      '<a class="w-alt" id="calCta" href="'+esc(calUrl())+'">Rather talk it through first? Book 20 minutes with Florent</a>'
+    : '<a class="sent" id="calCta" href="'+esc(calUrl())+'">Build my week with Florent &middot; 20 min</a>'+
+      (A.camp === "both" ? '<a class="w-alt" href="https://www.palaestra.fr/weeks-2027">See all the 2027 weeks</a>' : '');
+  return ''+
+    '<p class="eyebrow" style="justify-content:center">'+esc(A.fn ? A.fn + ", this is your week" : "This is your week")+'</p>'+
+    '<h2 class="v-name">'+esc(pat.name)+'</h2>'+
+    '<p class="v-read">'+esc(pat.read)+'</p>'+
+    '<div class="v-grid">'+
+      '<div class="radar-card"><h3>Your nine areas</h3><p class="radar-sub" id="radarSub">'+esc(playtomic() ? "Playtomic "+playtomic() : "")+'</p>'+radarSVG()+'</div>'+
+      '<div class="v-list">'+
+        '<p class="w-h">What costs you points</p>'+
+        P.weakest.map(function(a,k){ return '<div class="v-item"><i>'+(k+1)+'</i><p><b>'+esc(a.n)+'</b>, '+(R[a.k]||"-")+' out of 5. '+esc(a.d)+'</p></div>'; }).join("")+
+        (A.blocker && A.blocker.trim().length > 8 ? '<div class="v-item"><i>&ldquo;</i><p>'+esc(A.blocker.trim().slice(0,220))+'</p></div>' : '')+
+      '</div>'+
+    '</div>'+
+    '<div class="w-week">'+
+      '<p class="recap-l">Your week'+(P.wk ? ' &middot; '+esc(P.wk.n) : '')+'</p>'+
+      '<h3 class="w-title">Built around what costs you points</h3>'+
+      days+
+      (P.wk && P.wk.days === 7 ? '<p class="w-note">A seven-day week adds more match play and a recovery day around these.</p>' : '')+
+      '<p class="w-note">Three players per court, the coach plays as the fourth: you are in every point.'+(lvl ? ' You train with other '+esc(lvl)+' players.' : '')+
+        (P.wk && P.wk.left ? ' <b>'+P.wk.left+' places left.</b>' : '')+'</p>'+
+    '</div>'+
+    '<div class="w-proof"><p><b>Tom</b> was stuck where most players get stuck. Working this way, his Palaestra player score went from 44 to 64 in seven months.</p></div>'+
+    '<div class="w-drill"><p class="recap-l">One drill for this weekend</p><p>'+esc(P.drill)+'</p></div>'+
+    '<div class="v-cta">'+cta+
+      '<p class="v-foot">A copy of your week is on its way to your inbox. Questions? <a href="'+WA+'" id="waCta">Message Florent on WhatsApp</a>.</p>'+
+    '</div>';
+}
+
 /* -- rendering -- */
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 
@@ -397,10 +524,10 @@ function render(){
   if(s.kind === "intro"){
     el.innerHTML =
       '<p class="eyebrow">Player assessment</p>'+
-      '<h1 class="q" style="max-width:25ch">Six minutes, and the week starts being built around you.</h1>'+
+      '<h1 class="q" style="max-width:25ch">Two minutes, and you see your week built around your game.</h1>'+
       '<p class="help">This is what your coach reads before you arrive. It is how the drills, the pairings and your plan get built around your game instead of around the group average. Think of it as your passport to the coach on court.</p>'+
       '<p class="help">You also set your week here: which camp, who you are coming with, and whether you want us to handle where you stay.</p>'+
-      '<p class="help">Florent reads every one of these himself and writes back within 24 hours with your Blueprint: your three priorities for the next ninety days, the drills to work them at your own club, and the one thing you will not fix on your own.</p>'+
+      '<p class="help">The moment you finish, you see it: your player profile, the five days built around what costs you points, and one drill to try this weekend. A copy lands in your inbox, and Florent reads every one himself.</p>'+
       '<p class="help" style="color:var(--au200)">You keep it whether or not you ever train with us.</p>';
     nextBtn.textContent = "Start";
   } else if(s.kind === "one"){
@@ -467,29 +594,10 @@ function render(){
         '<div><label for="ci">City and country</label><input class="inp" id="ci" autocomplete="address-level2"></div>'+
       '</div></div>'+
       '<p class="err" id="err">A first name and a valid email, and you are done.</p>';
-    nextBtn.textContent = "See my profile";
+    nextBtn.textContent = "See my week";
   } else if(s.kind === "verdict"){
-    var p = PATTERNS[detect()];
     el.className = "step on verdict";
-    el.innerHTML =
-      '<p class="eyebrow" style="justify-content:center">'+esc(A.fn || "Your")+'&rsquo;s profile</p>'+
-      '<h2 class="v-name">'+esc(p.name)+'</h2>'+
-      '<p class="v-read">'+esc(p.read)+'</p>'+
-      '<div class="v-grid">'+
-        '<div class="radar-card">'+
-          '<h3>Your nine areas</h3><p class="radar-sub" id="radarSub">'+esc(playtomic() ? "Playtomic "+playtomic() : "")+'</p>'+
-          radarSVG()+
-        '</div>'+
-        '<div class="v-list">'+p.pts.map(function(t,k){
-          return '<div class="v-item"><i>'+(k+1)+'</i><p>'+esc(t)+'</p></div>';
-        }).join("")+'</div>'+
-      '</div>'+
-      '<div class="v-cta">'+
-        recapHTML()+
-        '<p>That is the short version. Your full Blueprint, with your three priorities, the drills to work them and the part you will not fix on your own, lands in your inbox within 24 hours.</p>'+
-        '<a class="sent" id="calCta" href="'+esc(calUrl())+'">Book your 30 minutes</a>'+
-        '<p class="v-foot">We go through your Blueprint together. There is no pitch in that call.</p>'+
-      '</div>';
+    el.innerHTML = verdictHTML();
     nav.style.display = "none";
     count.textContent = "Profile complete";
     rail.style.width = "100%";
@@ -498,6 +606,11 @@ function render(){
     submit();
     var cc = document.getElementById("calCta");
     if(cc) cc.addEventListener("click", function(){ track("Schedule"); });
+    var dc = document.getElementById("depCta");
+    if(dc) dc.addEventListener("click", function(){
+      try{ if(window.fbq) window.fbq("track","InitiateCheckout",{content_name:"assessment", camp:A.camp||"", value:500, currency:"EUR"}); }catch(e){}
+      try{ if(window.gtag) window.gtag("event","begin_checkout",{camp:A.camp||"", value:500, currency:"EUR"}); }catch(e){}
+    });
     window.scrollTo({top:0,behavior:"smooth"});
     return;
   }
@@ -659,6 +772,10 @@ function coachBrief(){
   lines.push("-- ALL NINE --  "+AREAS.map(function(a){return a.n+" "+(R[a.k]||"-");}).join("  .  "));
   lines.push("");
   lines.push("-- REACH HIM --  "+[A.em||"",A.ph||""].filter(Boolean).join("  .  "));
+  lines.push("");
+  lines.push("-- HIS WEEK (SENT TO HIM) --");
+  lines.push(planText());
+  lines.push("-- END WEEK --");
   return lines.join("\n");
 }
 function score(){
