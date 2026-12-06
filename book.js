@@ -1,5 +1,5 @@
 /* Palaestra booking path (book.js) — 03/12/2026.
-   Week + group -> player card (level in words, real-game situations, shot ratings, goals) -> reserve (one €500 deposit
+   Week + group -> details (the lead is created here, v4 06/12) -> player card (level in words, real-game situations, shot ratings, goals) -> reserve (one €500 deposit
    for the whole group, partners' WhatsApp) or a call with Florent. Beginner and Advanced always go to a call.
    Opens over any page: clicks on the deposit Stripe links, links to #book or #book-<week>, [data-pal-book="<week>"].
    The lead goes to the Webflow form "Weeks 2027" (ingested by the funnel), then to the Stripe deposit link. */
@@ -122,13 +122,13 @@
   function setBar(meta, label, ok, fn) { bar.style.display = label ? "" : "none"; barMeta.innerHTML = meta; barBtn.textContent = label; barBtn.disabled = !ok; barBtn.onclick = fn; }
   function go(n) { st.step = n; render(); }
   function render() {
-    var steps = st.join ? 3 : 4, idx = st.join ? Math.max(0, st.step - 1) : st.step;
+    var steps = st.join ? 3 : 4, idx = st.join ? Math.max(0, st.step - 1) : [0, 2, 3, 3, 3, 1][st.step];
     [].forEach.call(prog.children, function (e, i) { e.classList.toggle("on", i <= idx); e.style.display = i < steps ? "" : "none"; });
     prog.style.gridTemplateColumns = "repeat(" + steps + ",1fr)";
-    stepLbl.textContent = st.step < 4 ? "Step " + (idx + 1) + " of " + steps : "";
-    [s0, s1, s2, s3, s4][st.step](); root.scrollTop = 0;
+    stepLbl.textContent = st.step !== 4 ? "Step " + (idx + 1) + " of " + steps : "";
+    [s0, s1, s2, s3, s4, s5][st.step](); root.scrollTop = 0;
   }
-  function keep(fn) { return function () { var y = root.scrollTop; fn(this); [s0, s1, s2, s3, s4][st.step](); root.scrollTop = y; }; }
+  function keep(fn) { return function () { var y = root.scrollTop; fn(this); [s0, s1, s2, s3, s4, s5][st.step](); root.scrollTop = y; }; }
   function on(sel, fn) { [].forEach.call(body.querySelectorAll(sel), function (b) { b.onclick = keep(fn); }); }
 
   // ---------- step 0: week and group ----------
@@ -141,7 +141,7 @@
       '</div><p class="fine">Not sure about the dates? <a href="https://www.palaestra.fr/tailor-made" style="color:inherit">Build a tailor-made week</a>.</p>';
     on("[data-w]", function (b) { st.week = b.dataset.w; });
     on("[data-p]", function (b) { st.party = +b.dataset.p; });
-    var w = W(); setBar(w ? "<b>" + w.city + ", " + w.dates.replace(/ 20\d\d$/, "") + "</b>" + st.party + " player" + (st.party > 1 ? "s" : "") : "Choose a week to continue", "Next: my player card", !!w, function () { go(1); });
+    var w = W(); setBar(w ? "<b>" + w.city + ", " + w.dates.replace(/ 20\d\d$/, "") + "</b>" + st.party + " player" + (st.party > 1 ? "s" : "") : "Choose a week to continue", "Next: my details", !!w, function () { go(5); });
   }
 
   // ---------- step 1: player card questions ----------
@@ -150,7 +150,7 @@
     for (i = 0; i < QS.length; i++) if (st.ans[QS[i].k] != null) nQ++;
     for (i = 0; i < SHOTS.length; i++) if (st.shots[i] != null) nS++;
     var tot = QS.length + SHOTS.length + 2, n = nQ + nS + (st.goals.length ? 1 : 0) + (st.lv != null ? 1 : 0);
-    body.innerHTML = (st.join ? "" : '<button class="back" type="button" id="pb-bk">← Week</button>') +
+    body.innerHTML = (st.join ? "" : '<button class="back" type="button" id="pb-bk">← My details</button>') +
       '<p class="eb">Your player card · 2 minutes</p><h1>' + (st.join ? "Your place is held. Tell us how you play" : "Tell us how you really play") + "</h1>" +
       '<div class="q honest"><h3>Why honesty matters here</h3><p>Your answers decide your group of three and your coach\'s plan for day 1. A player who says intermediate and plays intermediate progresses far more than one who rounds up and spends the week chasing. Your coach checks on court and moves you if needed.' + (st.party > 1 && !st.join ? " Answer for yourself; your partners fill in their own card." : "") + "</p></div>" +
       '<p class="eb">1 · Your level today</p><div class="st">' + LV.map(function (v, i) { return '<button class="opt ' + (st.lv === i ? "sel" : "") + '" data-lv="' + i + '" type="button"><div class="g"><b>' + v.l + "</b><span>" + v.d + "</span></div></button>"; }).join("") + "</div>" +
@@ -158,7 +158,7 @@
         '<p class="eb">2 · Your game in real situations</p>' + QS.map(function (q) { return '<div class="q"><h3>' + q.t + "</h3>" + (q.h ? "<p>" + q.h + "</p>" : "") + '<div class="chips">' + q.o.map(function (o, i) { return '<button class="chip ' + (st.ans[q.k] === i ? "sel" : "") + '" data-k="' + q.k + '" data-v="' + i + '" type="button">' + o + "</button>"; }).join("") + "</div></div>"; }).join("") +
         '<p class="eb">3 · Your shots, honestly</p><div class="q"><p>Rate each one as it is in a real match, not on a good day.</p>' + SHOTS.map(function (s, i) { return '<div class="sh">' + s + '</div><div class="rate">' + RATE.map(function (r, j) { return '<button class="chip ' + (st.shots[i] === j ? "sel" : "") + '" data-s="' + i + '" data-v="' + j + '" type="button">' + r + "</button>"; }).join("") + "</div>"; }).join("") + "</div>" +
         '<p class="eb">4 · What would make this week a success?</p><div class="q"><p>Pick up to two. Your coach builds the week around them.</p><div class="chips">' + GOALS.map(function (g, i) { return '<button class="chip ' + (st.goals.indexOf(i) > -1 ? "sel" : "") + '" data-g="' + i + '" type="button">' + g + "</button>"; }).join("") + "</div></div>");
-    var bk = body.querySelector("#pb-bk"); if (bk) bk.onclick = function () { go(0); };
+    var bk = body.querySelector("#pb-bk"); if (bk) bk.onclick = function () { go(st.join ? 0 : 5); };
     on("[data-lv]", function (b) { st.lv = +b.dataset.lv; });
     on("[data-k]", function (b) { st.ans[b.dataset.k] = +b.dataset.v; });
     on("[data-s]", function (b) { st.shots[b.dataset.s] = +b.dataset.v; });
@@ -194,7 +194,7 @@
     on("[data-n]", function (b) { st.next = b.dataset.n; });
     var cal = body.querySelector("#pb-cal"); if (cal) cal.onclick = function () { track("book_call", { level: LV[st.lv].l }); fb("Contact", { content_name: "book_call" }); };
     if (st.join) return setBar("<b>Last step</b>So Florent can reach you", "Continue", true, function () { go(3); });
-    if (st.next === "book") return setBar("<b>€500 today</b>Fully refundable", "Continue", true, function () { go(3); });
+    if (st.next === "book") return setBar("<b>€500 today</b>Secure payment by Stripe", "Pay €500", true, pay);
     setBar(st.next === "call" ? "" : "<b>Choose an option</b>Reserve now or talk first", st.next === "call" ? "" : "Continue", false, null);
   }
 
@@ -234,6 +234,47 @@
     var body_ = new URLSearchParams(); body_.append("name", FORM.name); body_.append("pageId", FORM.pageId); body_.append("elementId", FORM.elementId); body_.append("domain", location.hostname); body_.append("source", location.href); body_.append("test", "false"); body_.append("dolphin", "false");
     for (k in F) body_.append("fields[" + k + "]", F[k]);
     fetch("https://webflow.com/api/v1/form/" + SITE, { method: "POST", body: body_, headers: { Accept: "application/json" } }).then(next, next);
+  }
+
+  // ---------- step 5 (shown second): details first, so a player who stops later is still a lead ----------
+  function s5() {
+    var n = st.party - 1, c = st.c || { p: [] }, i, parts = "";
+    for (i = 0; i < n; i++) parts += '<div class="two"><div><label for="pb-pf' + i + '">First name</label><input id="pb-pf' + i + '" autocomplete="off" value="' + esc((c.pf || [])[i] || "") + '"></div><div><label for="pb-pw' + i + '">WhatsApp</label><input id="pb-pw' + i + '" type="tel" autocomplete="off" placeholder="+44 7700 900123" value="' + esc((c.pw || [])[i] || "") + '"></div></div>';
+    body.innerHTML = '<button class="back" type="button" id="pb-bk">← Week</button><p class="eb">Your details</p><h1>Where can Florent reach you?</h1><p class="lede">Your place for ' + esc(W().city) + ' is held while you fill in your player card. Florent messages you on WhatsApp within one working day.</p>' +
+      '<form id="pb-f" novalidate><label for="pb-fn">First name</label><input id="pb-fn" autocomplete="given-name" required value="' + esc(c.fn || "") + '"><label for="pb-em">Email</label><input id="pb-em" type="email" autocomplete="email" required value="' + esc(c.em || "") + '"><label for="pb-wa">WhatsApp</label><input id="pb-wa" type="tel" autocomplete="tel" placeholder="+971 50 123 4567" required value="' + esc(c.wa || "") + '">' +
+      (n ? '<p class="eb">Your partner' + (n > 1 ? "s" : "") + '</p><p class="lede" style="margin:0 0 4px;font-size:14px">They get a WhatsApp from Florent with their own player card to fill in. Nothing to pay for them today.</p>' + parts : "") +
+      '<p class="fine">No payment at this step. Next: your player card, two minutes.</p><p class="err" id="pb-e" hidden></p></form>';
+    body.querySelector("#pb-bk").onclick = function () { go(0); };
+    setBar("<b>No payment yet</b>Your player card comes next", "Next: my player card", true, details);
+  }
+  function post(F, cb) {
+    var a = {}; try { a = JSON.parse(sessionStorage.getItem("pal_attr")) || {}; } catch (x) {}
+    for (var k in a) if (k !== "captured" && F[k] == null) F[k] = String(a[k]).slice(0, 255);
+    var b = new URLSearchParams(); b.append("name", FORM.name); b.append("pageId", FORM.pageId); b.append("elementId", FORM.elementId); b.append("domain", location.hostname); b.append("source", location.href); b.append("test", "false"); b.append("dolphin", "false");
+    for (k in F) b.append("fields[" + k + "]", F[k]);
+    var p = fetch("https://webflow.com/api/v1/form/" + SITE, { method: "POST", body: b, headers: { Accept: "application/json" }, keepalive: true });
+    if (cb) p.then(cb, cb);
+  }
+  function groupText() { var c = st.c; return "Deposit checkout started (/book) | Group of " + st.party + (st.party > 1 ? " (-" + disc() * 100 + "%, total " + eur(totals().base, cur()) + ")" : "") + (c.p.length ? " | Partners: " + c.p.join("; ") : ""); }
+  function details() {
+    var e = body.querySelector("#pb-e"), fn = val("pb-fn"), em = val("pb-em"), wa = val("pb-wa"), pf = [], pw = [], p = [], i;
+    if (!fn || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em) || wa.replace(/\D/g, "").length < 7) { e.hidden = false; e.textContent = "Please add your first name, a valid email and your WhatsApp number."; return; }
+    for (i = 0; i < st.party - 1; i++) { pf.push(val("pb-pf" + i)); pw.push(val("pb-pw" + i)); if (pw[i].replace(/\D/g, "").length < 7) { e.hidden = false; e.textContent = "Please add the WhatsApp number of each partner, so Florent can send them their player card."; return; } p.push((pf[i] || "Partner") + " " + pw[i]); }
+    var first = !st.c || st.c.em !== em;
+    st.c = { fn: fn, em: em, wa: wa, pf: pf, pw: pw, p: p };
+    if (first) { // the lead exists from here, whatever happens next
+      var w = W(); post({ Week: w.label, "First name": fn, Email: em, WhatsApp: wa, Goals: groupText() });
+      fb("Lead", { content_name: w.label }); track("generate_lead", { step: "book_details", week: w.label, party: st.party });
+    }
+    go(1);
+  }
+  function pay() {
+    var w = W(), c = st.c;
+    barBtn.disabled = true; barBtn.textContent = "One moment…";
+    fb("InitiateCheckout", { content_name: w.label, value: 500, currency: "EUR", num_items: st.party }); track("begin_checkout", { week: w.label, value: 500, currency: "EUR", party: st.party });
+    var done = false, next = function () { if (done) return; done = true; location.href = w.dep + "?prefilled_email=" + encodeURIComponent(c.em) + "&client_reference_id=" + encodeURIComponent(("book_" + w.id + "_" + st.party + "p").slice(0, 200)); };
+    setTimeout(next, 3000);
+    post({ Week: w.label, "First name": c.fn, Email: c.em, WhatsApp: c.wa, Level: LV[st.lv].l, Frequency: QS[1].o[st.ans.freq], Goals: (groupText() + " | " + cardText()).slice(0, 2500) }, next);
   }
 
   // ---------- step 4: partner done ----------
