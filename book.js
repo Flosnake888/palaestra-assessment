@@ -281,15 +281,17 @@
 
 
   // ---------- step 6: offer a week (gift, 07/12/2026). Lead only, Florent closes on WhatsApp ----------
+  var GIFT_OFF = 0.10, GIFT_END = new Date("2026-12-25T00:00:00+07:00"); // -10% on gifts until 24/12 (Florent, 07/12)
+  function gp(w) { return new Date() < GIFT_END ? Math.round(w.price * (1 - GIFT_OFF)) : w.price; }
   function s6() {
-    var g = st.gift, opts = WEEKS.map(function (w) { return '<button class="opt ' + (g.week === w.id ? "sel" : "") + '" data-gw="' + w.id + '" type="button"><img src="' + w.img + '" alt=""><div class="g"><b>' + w.city + "</b><span>" + w.dates + " · " + w.days + " days</span></div><div class=\"pr\">" + eur(w.price, w.cur) + "</div></button>"; }).join("") +
+    var g = st.gift, opts = WEEKS.map(function (w) { return '<button class="opt ' + (g.week === w.id ? "sel" : "") + '" data-gw="' + w.id + '" type="button"><img src="' + w.img + '" alt=""><div class="g"><b>' + w.city + "</b><span>" + w.dates + " · " + w.days + " days</span></div><div class=\"pr\">" + (gp(w) < w.price ? "<s>" + eur(w.price, w.cur) + "</s>" : "") + eur(gp(w), w.cur) + "</div></button>"; }).join("") +
       '<button class="opt ' + (g.week === "any" ? "sel" : "") + '" data-gw="any" type="button"><div class="g"><b>Let them choose</b><span>A voucher for any 2027 week</span></div></button>';
-    body.innerHTML = '<p class="eb">Give a padel week</p><h1>A week that changes their game</h1><p class="lede">Four hours on court a day, three players per coach, every session filmed and reviewed. You get a personal gift voucher, ready to print or send in time for Christmas.</p>' +
+    body.innerHTML = '<p class="eb">Give a padel week</p><h1>A week that changes their game</h1><p class="lede">It starts at home: a one-hour assessment with a coach at their own club, so the week is built on their game. Then their place in the week you choose: four hours on court a day, three players per coach, every session filmed and reviewed. The full Palaestra kit comes with it, in a gift box: sweat, tees, short and accessories. You get a personal gift voucher, ready to print or send in time for Christmas.' + (new Date() < GIFT_END ? ' <b>-10% on every gift until 24 December.</b>' : '') + '</p>' +
       '<p class="eb">1 · Which week?</p><div class="st">' + opts + "</div>" +
-      '<p class="eb">2 · Your details</p><form id="pb-f" novalidate><label for="pb-gf">Who is it for? (first name)</label><input id="pb-gf" autocomplete="off" value="' + esc(g.to || "") + '">' +
+      '<p class="eb">2 · Your details</p><form id="pb-f" novalidate><label for="pb-gf">Who is it for? (first name)</label><input id="pb-gf" autocomplete="off" value="' + esc(g.to || "") + '"><label for="pb-gc">Their club and city (for the assessment hour)</label><input id="pb-gc" autocomplete="off" placeholder="e.g. Padel Social Club, London" value="' + esc(g.club || "") + '">' +
       '<label for="pb-fn">Your first name</label><input id="pb-fn" autocomplete="given-name" value="' + esc(g.fn || "") + '"><label for="pb-em">Your email</label><input id="pb-em" type="email" autocomplete="email" value="' + esc(g.em || "") + '"><label for="pb-wa">Your WhatsApp</label><input id="pb-wa" type="tel" autocomplete="tel" placeholder="+44 7700 900123" value="' + esc(g.wa || "") + '">' +
       '<p class="fine">No payment now. Florent messages you on WhatsApp within one working day to settle the week, the payment and the voucher. If they cannot make the dates, the gift moves to any other 2027 week, free.</p><p class="err" id="pb-e" hidden></p></form>';
-    var keepF = function () { g.to = val("pb-gf"); g.fn = val("pb-fn"); g.em = val("pb-em"); g.wa = val("pb-wa"); };
+    var keepF = function () { g.to = val("pb-gf"); g.club = val("pb-gc"); g.fn = val("pb-fn"); g.em = val("pb-em"); g.wa = val("pb-wa"); };
     [].forEach.call(body.querySelectorAll("[data-gw]"), function (b) { b.onclick = function () { keepF(); var y = root.scrollTop; g.week = b.dataset.gw; s6(); root.scrollTop = y; }; });
     if (g.sent) { body.innerHTML = '<p class="eb">Thank you</p><h1>Your gift is on its way</h1><p class="lede">Florent messages you on WhatsApp within one working day to settle the week, the payment and the personal voucher for ' + esc(g.to) + '. A confirmation is in your inbox.</p><button class="btn blk" type="button" id="pb-c">Back to the site</button>'; body.querySelector("#pb-c").onclick = close; return setBar("", "", false, null); }
     setBar(g.week ? "<b>" + (g.week === "any" ? "Any 2027 week" : WEEKS.filter(function (w) { return w.id === g.week; })[0].label) + "</b>No payment now" : "Choose a week or let them choose", "Send my gift request", !!g.week, function () {
@@ -298,7 +300,7 @@
       var wk = g.week === "any" ? null : WEEKS.filter(function (w) { return w.id === g.week; })[0], label = "Gift · " + (wk ? wk.label : "any week 2027");
       barBtn.disabled = true; barBtn.textContent = "One moment…";
       fb("Lead", { content_name: "gift" }); track("generate_lead", { step: "gift", week: label });
-      post({ Week: label, "First name": g.fn, Email: g.em, WhatsApp: g.wa, Goals: "Gift request | For: " + g.to + " | " + (wk ? wk.label + " (" + eur(wk.price, wk.cur) + ")" : "Voucher, they choose the week") }, function () { g.sent = true; s6(); });
+      post({ Week: label, "First name": g.fn, Email: g.em, WhatsApp: g.wa, Goals: "Gift request | For: " + g.to + " | Club: " + (g.club || "to ask") + " | " + (wk ? wk.label + " (" + eur(gp(wk), wk.cur) + (gp(wk) < wk.price ? ", -10% gift offer" : "") + ")" : "Voucher, they choose the week" + (new Date() < GIFT_END ? ", -10% gift offer" : "")) }, function () { g.sent = true; s6(); });
     });
   }
 
