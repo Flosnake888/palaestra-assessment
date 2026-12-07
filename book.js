@@ -118,7 +118,8 @@
     track("book_open", { week: week || "none", join: !!join }); fb("ViewContent", { content_name: "book_open" });
     render();
   }
-  function close() { root.style.display = "none"; document.documentElement.style.overflow = ""; if (/^#(book|join)/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); }
+  function openGift() { open(null); st.gift = { week: null }; st.step = 6; render(); track("gift_open"); }
+  function close() { root.style.display = "none"; document.documentElement.style.overflow = ""; if (/^#(book|join|gift)/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); }
   function setBar(meta, label, ok, fn) { bar.style.display = label ? "" : "none"; barMeta.innerHTML = meta; barBtn.textContent = label; barBtn.disabled = !ok; barBtn.onclick = fn; }
   function go(n) { st.step = n; render(); }
   function render() {
@@ -126,9 +127,10 @@
     [].forEach.call(prog.children, function (e, i) { e.classList.toggle("on", i <= idx); e.style.display = i < steps ? "" : "none"; });
     prog.style.gridTemplateColumns = "repeat(" + steps + ",1fr)";
     stepLbl.textContent = st.step !== 4 ? "Step " + (idx + 1) + " of " + steps : "";
-    [s0, s1, s2, s3, s4, s5][st.step](); root.scrollTop = 0;
+    [s0, s1, s2, s3, s4, s5, s6][st.step](); root.scrollTop = 0;
+    if (st.gift) { prog.style.display = "none"; stepLbl.textContent = "A gift"; } else prog.style.display = "";
   }
-  function keep(fn) { return function () { var y = root.scrollTop; fn(this); [s0, s1, s2, s3, s4, s5][st.step](); root.scrollTop = y; }; }
+  function keep(fn) { return function () { var y = root.scrollTop; fn(this); [s0, s1, s2, s3, s4, s5, s6][st.step](); root.scrollTop = y; }; }
   function on(sel, fn) { [].forEach.call(body.querySelectorAll(sel), function (b) { b.onclick = keep(fn); }); }
 
   // ---------- step 0: week and group ----------
@@ -277,6 +279,29 @@
     post({ Week: w.label, "First name": c.fn, Email: c.em, WhatsApp: c.wa, Level: LV[st.lv].l, Frequency: QS[1].o[st.ans.freq], Goals: (groupText() + " | " + cardText()).slice(0, 2500) }, next);
   }
 
+
+  // ---------- step 6: offer a week (gift, 07/12/2026). Lead only, Florent closes on WhatsApp ----------
+  function s6() {
+    var g = st.gift, opts = WEEKS.map(function (w) { return '<button class="opt ' + (g.week === w.id ? "sel" : "") + '" data-gw="' + w.id + '" type="button"><img src="' + w.img + '" alt=""><div class="g"><b>' + w.city + "</b><span>" + w.dates + " · " + w.days + " days</span></div><div class=\"pr\">" + eur(w.price, w.cur) + "</div></button>"; }).join("") +
+      '<button class="opt ' + (g.week === "any" ? "sel" : "") + '" data-gw="any" type="button"><div class="g"><b>Let them choose</b><span>A voucher for any 2027 week</span></div></button>';
+    body.innerHTML = '<p class="eb">Give a padel week</p><h1>A week that changes their game</h1><p class="lede">Four hours on court a day, three players per coach, every session filmed and reviewed. You get a personal gift voucher, ready to print or send in time for Christmas.</p>' +
+      '<p class="eb">1 · Which week?</p><div class="st">' + opts + "</div>" +
+      '<p class="eb">2 · Your details</p><form id="pb-f" novalidate><label for="pb-gf">Who is it for? (first name)</label><input id="pb-gf" autocomplete="off" value="' + esc(g.to || "") + '">' +
+      '<label for="pb-fn">Your first name</label><input id="pb-fn" autocomplete="given-name" value="' + esc(g.fn || "") + '"><label for="pb-em">Your email</label><input id="pb-em" type="email" autocomplete="email" value="' + esc(g.em || "") + '"><label for="pb-wa">Your WhatsApp</label><input id="pb-wa" type="tel" autocomplete="tel" placeholder="+44 7700 900123" value="' + esc(g.wa || "") + '">' +
+      '<p class="fine">No payment now. Florent messages you on WhatsApp within one working day to settle the week, the payment and the voucher. If they cannot make the dates, the gift moves to any other 2027 week, free.</p><p class="err" id="pb-e" hidden></p></form>';
+    var keepF = function () { g.to = val("pb-gf"); g.fn = val("pb-fn"); g.em = val("pb-em"); g.wa = val("pb-wa"); };
+    [].forEach.call(body.querySelectorAll("[data-gw]"), function (b) { b.onclick = function () { keepF(); var y = root.scrollTop; g.week = b.dataset.gw; s6(); root.scrollTop = y; }; });
+    if (g.sent) { body.innerHTML = '<p class="eb">Thank you</p><h1>Your gift is on its way</h1><p class="lede">Florent messages you on WhatsApp within one working day to settle the week, the payment and the personal voucher for ' + esc(g.to) + '. A confirmation is in your inbox.</p><button class="btn blk" type="button" id="pb-c">Back to the site</button>'; body.querySelector("#pb-c").onclick = close; return setBar("", "", false, null); }
+    setBar(g.week ? "<b>" + (g.week === "any" ? "Any 2027 week" : WEEKS.filter(function (w) { return w.id === g.week; })[0].label) + "</b>No payment now" : "Choose a week or let them choose", "Send my gift request", !!g.week, function () {
+      keepF(); var e = body.querySelector("#pb-e");
+      if (!g.to || !g.fn || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g.em) || g.wa.replace(/\D/g, "").length < 7) { e.hidden = false; e.textContent = "Please add who it is for, your first name, a valid email and your WhatsApp number."; return; }
+      var wk = g.week === "any" ? null : WEEKS.filter(function (w) { return w.id === g.week; })[0], label = "Gift · " + (wk ? wk.label : "any week 2027");
+      barBtn.disabled = true; barBtn.textContent = "One moment…";
+      fb("Lead", { content_name: "gift" }); track("generate_lead", { step: "gift", week: label });
+      post({ Week: label, "First name": g.fn, Email: g.em, WhatsApp: g.wa, Goals: "Gift request | For: " + g.to + " | " + (wk ? wk.label + " (" + eur(wk.price, wk.cur) + ")" : "Voucher, they choose the week") }, function () { g.sent = true; s6(); });
+    });
+  }
+
   // ---------- step 4: partner done ----------
   function s4() {
     body.innerHTML = '<p class="eb">Done</p><h1>Your player card is with your coach</h1><p class="lede">Florent messages you on WhatsApp within one working day to introduce your coach and your group.</p><button class="btn blk" type="button" id="pb-c">Back to the site</button>';
@@ -296,17 +321,19 @@
   window.addEventListener("click", function (e) {
     var r = e.target.closest && e.target.closest("button.w27-row[data-week], article.ph-wk a.js-apply[data-week]");
     if (r && weekFromLabel(r.getAttribute("data-week"))) { e.preventDefault(); e.stopPropagation(); open(weekFromLabel(r.getAttribute("data-week"))); return; }
+    var gl = e.target.closest && e.target.closest('a[href$="#gift"],[data-pal-gift]'); if (gl) { e.preventDefault(); e.stopPropagation(); openGift(); return; }
     var a = e.target.closest && e.target.closest('a[href*="book.stripe.com"],a[href*="#book"],[data-pal-book]'); if (!a) return;
     var wk = a.hasAttribute("data-pal-book") ? a.getAttribute("data-pal-book") || null : /#book/.test(a.getAttribute("href") || "") ? (a.getAttribute("href").split("#book-")[1] || null) : weekFromHref(a.href);
     if (a.href && /book\.stripe\.com/.test(a.href) && !wk) return; // other Stripe links stay as they are
     e.preventDefault(); e.stopPropagation(); open(wk);
   }, true);
   function fromHash() {
+    if (/^#gift$/.test(location.hash)) return openGift();
     var m = location.hash.match(/^#book(?:-(\w+))?$/); if (m) return open(m[1] || null);
     var j = location.hash.match(/^#join-(\w+)-(\d)(?:-(.+))?$/); // #join-bali-3-Alex : partner of a booked group
     if (j) { open(j[1], decodeURIComponent(j[3] || "your partner").replace(/[^\w \-']/g, "")); st.party = +j[2]; render(); }
   }
   window.addEventListener("hashchange", fromHash);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fromHash); else fromHash();
-  window.palBook = open;
+  window.palBook = open; window.palGift = openGift;
 })();
