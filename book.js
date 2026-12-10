@@ -114,6 +114,7 @@
       body = root.querySelector("#pb-b"); barMeta = root.querySelector("#pb-m"); barBtn = root.querySelector("#pb-n"); bar = root.querySelector(".bar"); prog = root.querySelector("#pb-p"); stepLbl = root.querySelector("#pb-l");
       root.querySelector(".x").onclick = close;
     }
+    if (week && !join && W()) st.step = 5; // week already chosen: straight to the details, one screen less
     root.style.display = "block"; document.documentElement.style.overflow = "hidden";
     track("book_open", { week: week || "none", join: !!join }); fb("ViewContent", { content_name: "book_open" });
     render();
@@ -126,7 +127,7 @@
     var steps = st.join ? 3 : 4, idx = st.join ? Math.max(0, st.step - 1) : [0, 2, 3, 3, 3, 1][st.step];
     [].forEach.call(prog.children, function (e, i) { e.classList.toggle("on", i <= idx); e.style.display = i < steps ? "" : "none"; });
     prog.style.gridTemplateColumns = "repeat(" + steps + ",1fr)";
-    stepLbl.textContent = st.step !== 4 ? "Step " + (idx + 1) + " of " + steps : "";
+    stepLbl.textContent = st.step === 5 ? "Free · 1 minute" : st.step === 1 && !st.join ? "Optional" : st.step !== 4 ? "Step " + (idx + 1) + " of " + steps : "";
     [s0, s1, s2, s3, s4, s5, s6][st.step](); root.scrollTop = 0;
     if (st.gift) { prog.style.display = "none"; stepLbl.textContent = "A gift"; } else prog.style.display = "";
   }
@@ -153,7 +154,7 @@
     for (i = 0; i < SHOTS.length; i++) if (st.shots[i] != null) nS++;
     var tot = QS.length + SHOTS.length + 2, n = nQ + nS + (st.goals.length ? 1 : 0) + (st.lv != null ? 1 : 0);
     body.innerHTML = (st.join ? "" : '<button class="back" type="button" id="pb-bk">← My details</button>') +
-      '<p class="eb">Your player card · 2 minutes</p><h1>' + (st.join ? "Your place is held. Tell us how you play" : "Tell us how you really play") + "</h1>" +
+      '' + (st.join ? "" : '<p class="fine" style="margin:0 0 10px">Your place is held, Florent has your details. <a href="#" id="pb-skip" style="color:inherit;font-weight:700">Skip the card, Florent will ask me</a></p>') + '<p class="eb">Your player card · 2 minutes, optional</p><h1>' + (st.join ? "Your place is held. Tell us how you play" : "Tell us how you really play") + "</h1>" +
       '<div class="q honest"><h3>Why honesty matters here</h3><p>Your answers decide your group of three and your coach\'s plan for day 1. A player who says intermediate and plays intermediate progresses far more than one who rounds up and spends the week chasing. Your coach checks on court and moves you if needed.' + (st.party > 1 && !st.join ? " Answer for yourself; your partners fill in their own card." : "") + "</p></div>" +
       '<p class="eb">1 · Your level today</p><div class="st">' + LV.map(function (v, i) { return '<button class="opt ' + (st.lv === i ? "sel" : "") + '" data-lv="' + i + '" type="button"><div class="g"><b>' + v.l + "</b><span>" + v.d + "</span></div></button>"; }).join("") + "</div>" +
       (cut ? "" :
@@ -161,6 +162,7 @@
         '<p class="eb">3 · Your shots, honestly</p><div class="q"><p>Rate each one as it is in a real match, not on a good day.</p>' + SHOTS.map(function (s, i) { return '<div class="sh">' + s + '</div><div class="rate">' + RATE.map(function (r, j) { return '<button class="chip ' + (st.shots[i] === j ? "sel" : "") + '" data-s="' + i + '" data-v="' + j + '" type="button">' + r + "</button>"; }).join("") + "</div>"; }).join("") + "</div>" +
         '<p class="eb">4 · What would make this week a success?</p><div class="q"><p>Pick up to two. Your coach builds the week around them.</p><div class="chips">' + GOALS.map(function (g, i) { return '<button class="chip ' + (st.goals.indexOf(i) > -1 ? "sel" : "") + '" data-g="' + i + '" type="button">' + g + "</button>"; }).join("") + "</div></div>");
     var bk = body.querySelector("#pb-bk"); if (bk) bk.onclick = function () { go(st.join ? 0 : 5); };
+    var sk = body.querySelector("#pb-skip"); if (sk) sk.onclick = function (ev) { ev.preventDefault(); st.skip = true; track("book_card_skip", { week: W() ? W().label : "none" }); go(4); };
     on("[data-lv]", function (b) { st.lv = +b.dataset.lv; });
     on("[data-k]", function (b) { st.ans[b.dataset.k] = +b.dataset.v; });
     on("[data-s]", function (b) { st.shots[b.dataset.s] = +b.dataset.v; });
@@ -242,12 +244,14 @@
   function s5() {
     var n = st.party - 1, c = st.c || { p: [] }, i, parts = "";
     for (i = 0; i < n; i++) parts += '<div class="two"><div><label for="pb-pf' + i + '">First name</label><input id="pb-pf' + i + '" autocomplete="off" value="' + esc((c.pf || [])[i] || "") + '"></div><div><label for="pb-pw' + i + '">WhatsApp</label><input id="pb-pw' + i + '" type="tel" autocomplete="off" placeholder="+44 7700 900123" value="' + esc((c.pw || [])[i] || "") + '"></div></div>';
-    body.innerHTML = '<button class="back" type="button" id="pb-bk">← Week</button><p class="eb">Your details</p><h1>Where can Florent reach you?</h1><p class="lede">Your place for ' + esc(W().city) + ' is held while you fill in your player card. Florent messages you on WhatsApp within one working day.</p>' +
+    body.innerHTML = '<button class="back" type="button" id="pb-bk">← Week</button><p class="eb">Your details</p><h1>Where can Florent reach you?</h1><p class="lede"><b>' + esc(W().city) + ", " + esc(W().dates) + '</b> · ' + eur(Math.round(W().price * (1 - disc())), W().cur) + (st.party > 1 ? " each, " + st.party + " players" : "") + ' <a href="#" id="pb-cw" style="color:inherit;font-size:13px">change</a><br>Florent messages you on WhatsApp within one working day. Free, no payment, no commitment.</p>' +
       '<form id="pb-f" novalidate><label for="pb-fn">First name</label><input id="pb-fn" autocomplete="given-name" required value="' + esc(c.fn || "") + '"><label for="pb-em">Email</label><input id="pb-em" type="email" autocomplete="email" required value="' + esc(c.em || "") + '"><label for="pb-wa">WhatsApp</label><input id="pb-wa" type="tel" autocomplete="tel" placeholder="+971 50 123 4567" required value="' + esc(c.wa || "") + '">' +
       (n ? '<p class="eb">Your partner' + (n > 1 ? "s" : "") + '</p><p class="lede" style="margin:0 0 4px;font-size:14px">They get a WhatsApp from Florent with their own player card to fill in. Nothing to pay for them today.</p>' + parts : "") +
-      '<p class="fine">No payment at this step. Next: your player card, two minutes.</p><p class="err" id="pb-e" hidden></p></form>';
+      '<p class="err" id="pb-e" hidden></p></form><p class="fine">Prefer to talk first? <a id="pb-wa2" href="https://wa.me/33783011408?text=' + encodeURIComponent("Hi Florent, I am interested in the " + W().label + " Palaestra week. Could you tell me more?") + '" target="_blank" rel="noopener" style="color:inherit;font-weight:700">Message Florent on WhatsApp</a></p>';
     body.querySelector("#pb-bk").onclick = function () { go(0); };
-    setBar("<b>No payment yet</b>Your player card comes next", "Next: my player card", true, details);
+    body.querySelector("#pb-cw").onclick = function (ev) { ev.preventDefault(); go(0); };
+    body.querySelector("#pb-wa2").onclick = function () { fb("Contact", { content_name: "whatsapp_book" }); track("whatsapp_click", { from: "book", week: W().label }); };
+    setBar("<b>Free, no payment</b>Florent replies within one working day", "Hold my place", true, details);
   }
   function post(F, cb, retry) {
     var a = {}; try { a = JSON.parse(sessionStorage.getItem("pal_attr")) || {}; } catch (x) {}
@@ -307,7 +311,7 @@
 
   // ---------- step 4: partner done ----------
   function s4() {
-    body.innerHTML = '<p class="eb">Done</p><h1>Your player card is with your coach</h1><p class="lede">Florent messages you on WhatsApp within one working day to introduce your coach and your group.</p><button class="btn blk" type="button" id="pb-c">Back to the site</button>';
+    body.innerHTML = '<p class="eb">Done</p><h1>' + (st.skip ? "Your place is held" : "Your player card is with your coach") + '</h1><p class="lede">Florent messages you on WhatsApp within one working day to introduce your coach and your group.</p><button class="btn blk" type="button" id="pb-c">Back to the site</button>';
     body.querySelector("#pb-c").onclick = close; setBar("", "", false, null);
   }
 
@@ -330,13 +334,15 @@
     if (a.href && /book\.stripe\.com/.test(a.href) && !wk) return; // other Stripe links stay as they are
     e.preventDefault(); e.stopPropagation(); open(wk);
   }, true);
-  function fromHash() {
+  function fromHash(ev) {
+    // cold traffic (prospecting ads) lands on the page itself: video, reviews and format first, the booking opens on their click
+    if (!ev && /^#book/.test(location.hash) && /(_LAL|THRUPLAY|USCA)/i.test(location.search)) { try { history.replaceState(null, "", location.href.split("#")[0]); } catch (x) {} track("book_autoopen_skipped", { hash: location.hash }); return; }
     if (/^#gift$/.test(location.hash)) return openGift();
     var m = location.hash.match(/^#book(?:-(\w+))?$/); if (m) return open(m[1] || null);
     var j = location.hash.match(/^#join-(\w+)-(\d)(?:-(.+))?$/); // #join-bali-3-Alex : partner of a booked group
     if (j) { open(j[1], decodeURIComponent(j[3] || "your partner").replace(/[^\w \-']/g, "")); st.party = +j[2]; render(); }
   }
   window.addEventListener("hashchange", fromHash);
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fromHash); else fromHash();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { fromHash(); }); else fromHash();
   window.palBook = open; window.palGift = openGift;
 })();
