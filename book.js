@@ -69,7 +69,7 @@
   }
   function calUrl(extra) {
     var w = W(), a1 = (w ? w.label + ", group of " + st.party + ". " : "") + (st.lv != null ? "Level: " + LV[st.lv].l + ". " : "") + (complete() ? "Profile: " + card().pat.n + ". Goals: " + st.goals.map(function (g) { return GOALS[g]; }).join(", ") + "." : "") + (extra || "");
-    return CAL + "?a1=" + encodeURIComponent(a1.slice(0, 900));
+    return CAL + "?utm_source=site&utm_medium=book&utm_campaign=call_flo_test&a1=" + encodeURIComponent(a1.slice(0, 900));
   }
 
   // ---------- styles ----------
@@ -189,17 +189,13 @@
       '<div class="pcb"><p style="margin:0 0 8px">' + c.pat.d + "</p>" + row("Strengths", c.hi.map(function (x) { return x.s; }).join(", ")) + row("To work on", c.lo.map(function (x) { return x.s; }).join(", ")) +
       row("Your goals", st.goals.map(function (g) { return GOALS[g]; }).join(", ")) + row("Coach's focus for your week", c.pat.w) + '<p class="fine" style="margin-top:8px">Your group: ' + LV[st.lv].l + ", three players per coach. Your coach confirms it on day 1.</p></div></div>" +
       (st.join ? "" :
-        '<p class="eb">Your place is unlocked</p><h2>What would you like to do?</h2><div class="st">' +
-        '<button class="opt ' + (st.next === "book" ? "sel" : "") + '" data-n="book" type="button"><div class="g"><b>Reserve my place</b><span>€500 deposit' + (st.party > 1 ? " for the whole group" : "") + ", fully refundable if the group is not right for you. Balance 45 days before the week.</span></div></button>" +
-        '<button class="opt ' + (st.next === "call" ? "sel" : "") + '" data-n="call" type="button"><div class="g"><b>Talk to Florent first</b><span>A 15-minute call about the week, the group and your goals. No payment at this stage.</span></div></button></div>' +
-        (st.next === "book" ? '<div class="sum"><div><span>' + w.city + ", " + w.dates.replace(/ 20\d\d$/, "") + (st.party > 1 ? " × " + st.party : "") + "</span><span>" + eur(t.base + t.save, cur()) + "</span></div>" + (t.save ? "<div><span>Group discount -" + disc() * 100 + "%</span><span>-" + eur(t.save, cur()) + "</span></div>" : "") + "<div><span>Total for the week</span><span>" + eur(t.base, cur()) + '</span></div><div class="t"><span>Due today</span><span>€500</span></div></div>' : "") +
-        (st.next === "call" ? '<a class="btn blk" href="' + calUrl() + '" target="_blank" rel="noopener" id="pb-cal">Pick a time with Florent</a><p class="fine">Your player card goes to Florent, so the call starts from your game.</p>' : ""));
+        '<p class="eb">Next step</p><h2>Book your call with Flo</h2><p class="lede" style="font-size:15px">15 minutes with Florent, founder of Palaestra, about the week, your group and your goals. No payment at this stage: your place is confirmed after the call.</p>' +
+        '<a class="btn blk" href="' + calUrl() + '" target="_blank" rel="noopener" id="pb-cal">Book a call with Flo</a><p class="fine">Your player card goes to Florent, so the call starts from your game. Prefer WhatsApp? <a href="https://wa.me/33783011408" style="color:inherit">+33 7 83 01 14 08</a></p>');
     body.querySelector("#pb-bk").onclick = function () { go(1); };
     on("[data-n]", function (b) { st.next = b.dataset.n; });
     var cal = body.querySelector("#pb-cal"); if (cal) cal.onclick = function () { track("book_call", { level: LV[st.lv].l }); fb("Contact", { content_name: "book_call" }); };
     if (st.join) return setBar("<b>Last step</b>So Florent can reach you", "Continue", true, function () { go(3); });
-    if (st.next === "book") return setBar("<b>€500 today</b>Secure payment by Stripe", "Pay €500", true, pay);
-    setBar(st.next === "call" ? "" : "<b>Choose an option</b>Reserve now or talk first", st.next === "call" ? "" : "Continue", false, null);
+    setBar("", "", false, null); // 23/12/2026 (Florent, go 1): deposit removed, every player books a call with Flo
   }
 
   // ---------- step 3: details, partners, pay ----------
