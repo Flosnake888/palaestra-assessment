@@ -462,11 +462,11 @@ function planText(){
   L.push("One drill for this weekend: " + P.drill);
   L.push("");
   if(P.canBook){
-    L.push("Hold your place" + (P.wk.left ? " (" + P.wk.left + " places left)" : "") + " with a €500 deposit, fully refundable if the group is not right for you, and it covers your whole group if you come with friends:");
-    L.push(P.dep);
-    L.push("");
+    L.push("Reserve your place" + (P.wk.left ? " (" + P.wk.left + " places left)" : "") + " with a free 15-minute call with Florent, nothing to pay at this stage, one call for your whole group if you come with friends:");
+    L.push(calUrl());
+  } else {
+    L.push("Rather talk it through first? Pick a slot with Florent: " + calUrl());
   }
-  L.push("Rather talk it through first? Pick a slot with Florent: " + calUrl());
   return L.join("\n");
 }
 
@@ -480,9 +480,9 @@ function verdictHTML(){
   }).join("");
   var lvl = LEVEL_WORD[A.level];
   var cta = P.canBook
-    ? '<a class="sent" id="depCta" href="'+esc(P.dep)+'">Hold my place &middot; &euro;500</a>'+
-      '<p class="w-small">Fully refundable if the group is not right for you. One deposit covers your whole group.</p>'+
-      '<a class="w-alt" id="calCta" href="'+esc(calUrl())+'">Rather talk it through first? Book 20 minutes with Florent</a>'
+    ? '<a class="sent" id="calCta" href="'+esc(calUrl())+'">Book a free 15-minute call with Florent</a>'+
+      '<p class="w-small">Florent confirms your place after the call. Nothing to pay at this stage. One call covers your whole group.</p>'+
+      '<a class="w-alt" href="https://www.palaestra.fr/weeks-2027">See all the 2027 weeks</a>'
     : '<a class="sent" id="calCta" href="'+esc(calUrl())+'">Build my week with Florent &middot; 20 min</a>'+
       (A.camp === "both" ? '<a class="w-alt" href="https://www.palaestra.fr/weeks-2027">See all the 2027 weeks</a>' : '');
   return ''+

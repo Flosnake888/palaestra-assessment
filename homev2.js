@@ -38,7 +38,7 @@
     var head = $(".ph-head", intro);
     if (head) {
       var p = $$("p", head).filter(function (x) { return x.textContent.length > 60; })[0];
-      text(p, "All eight 2027 weeks are open. Reserve with a €500 deposit, fully refundable if the group is not right for you, or build a tailor-made week on your dates.");
+      text(p, "All eight 2027 weeks are open. Reserve with a free 15-minute call with Florent, nothing to pay at this stage, or build a tailor-made week on your dates.");
       var h = $("h2", head); if (h && /calendar/i.test(h.textContent)) h.textContent = "The 2027 calendar";
     }
     var grid = $(".ph-weeks-grid", intro);
@@ -69,7 +69,7 @@
       ph.insertBefore(steps, (method || reviews || video || intro).nextSibling);
       var hh = $$("h2,p", steps).filter(function (x) { return /application\s*to your first session/i.test(x.textContent); })[0]; text(hh, "Three steps to your week");
       var S = [["Your player card, 2 minutes", "Your level, your game in real situations, your goals. It decides your group."],
-               ["Reserve with €500", "Fully refundable if the group is not right for you. One deposit covers your whole group."],
+               ["A free call with Florent, 15 minutes", "He confirms your place and your group after the call. Nothing to pay before. One call covers your whole group."],
                ["A week built around your game", "The coach plays as the fourth player, video every day, and the Palaestra app keeps you going after."]];
       $$(".ph-step", steps).forEach(function (st, i) { if (i > 2) return hide(st); text($("h3", st), S[i][0]); text($("p", st), S[i][1]); });
       $$("a", steps).forEach(function (a) { if (/priority list|apply|qualify|find my week/i.test(a.textContent)) { var b = a.cloneNode(true); b.className = b.className.replace("js-apply", ""); b.setAttribute("href", "#intro"); b.textContent = "Find my week →"; a.parentNode.replaceChild(b, a); } });
@@ -90,9 +90,9 @@
       ph.insertBefore(faq, (ban || steps || intro).nextSibling);
       var first = $("details", faq);
       if (first && !faq.querySelector(".pv2-q")) {
-        var add = [["How does the €500 deposit work?", "It holds your place for the whole group, not per player. It is fully refundable if the group is not right for you, and it moves to any other 2027 week if your plans change. The balance is due 45 days before the week."],
-                   ["Is there a price for friends or couples?", "Yes. Two players booking together get 10% off each, three players get 15% off each, and you train in the same group. One deposit covers all of you."],
-                   ["How do I pay?", "By card, Apple Pay or Google Pay through Stripe, a secure payment page. The deposit is in euros; the Miami week is priced in US dollars."]];
+        var add = [["Do I pay anything to reserve?", "No. You reserve by booking a free 15-minute call with Florent, one call for your whole group. Your place is confirmed after the call, and Florent then sends you the payment details for your week. If your plans change, your place moves to any other 2027 week."],
+                   ["Is there a price for friends or couples?", "Yes. Two players booking together get 10% off each, three players get 15% off each, and you train in the same group. One call with Florent covers all of you."],
+                   ["How do I pay?", "Once Florent confirms your place after the call, you pay by card, Apple Pay or Google Pay through Stripe, a secure payment page. Prices are in euros; the Miami week is priced in US dollars."]];
         add.forEach(function (q) {
           var d = first.cloneNode(true); d.classList.add("pv2-q"); d.removeAttribute("open");
           var sm = d.querySelector("summary"), body = [].slice.call(d.children).filter(function (x) { return x !== sm; });
@@ -129,7 +129,7 @@
     var fin = $(".ph-final");
     if (fin) {
       text($(".ph-eyebrow", fin), "All eight 2027 weeks are open · or your own dates");
-      var lead = $(".ph-lead", fin); text(lead, "Reserve with a €500 deposit, fully refundable. Florent replies personally within one working day.");
+      var lead = $(".ph-lead", fin); text(lead, "Book a free 15-minute call with Florent to reserve your place. Nothing to pay at this stage.");
       $$("a", fin).forEach(function (a) { if (/#apply|qualify|priority/i.test(a.getAttribute("href") + a.textContent)) { var b = a.cloneNode(true); b.className = b.className.replace("js-apply", ""); b.setAttribute("href", "#intro"); if (/qualify|priority/i.test(b.textContent)) b.textContent = "Find my week →"; a.parentNode.replaceChild(b, a); } });
     }
     return true;
