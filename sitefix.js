@@ -24,7 +24,7 @@
       [].forEach.call(document.querySelectorAll('a[href="#intro"]'), function (a) { if (a._pg) return; a._pg = 1; a.addEventListener("click", function (e) { var t = document.getElementById("intro"); if (t) { e.preventDefault(); t.scrollIntoView({ behavior: "smooth" }); } }); });
       walk({ "Check if I qualify": "Join the priority list", "CHECK IF I QUALIFY": "JOIN THE PRIORITY LIST", "2027 EXPERIENCES": "2027 WEEKS", "2027 experiences": "2027 weeks" });
     }
-    if (P === "/weeks-2027") walk({ "Private week for your group": "Tailor-made week for your group" });
+    if (P === "/weeks-2027") walk({ "Private week for your group": "Tailor-made week for your group" }), progLinks();
     if (P === "/about-us") relink('a[href="/#apply"]', "/weeks-2027", null);
     if (P === "/tailor-made") [].forEach.call(document.querySelectorAll('a[href="#apply"]'), function (a) { a.setAttribute("href", "#build"); });
     if (P === "/programme-dubai") relink('a[href="#apply"]', "#book-dxb1", null, function (a) { return /qualify/i.test(a.textContent); }), walk({ "Check if I qualify": "Check my level" });
@@ -37,6 +37,21 @@
     if (P === "/404") walk({ "© 2025": "© 2026" });
     if (P === "/faq") faq();
     if (P === "/form/thank-you-form") thanks();
+  }
+
+  function progLinks() { // 24/12/2026 (go Florent): each week with a programme page gets a visible link under its row
+    if (document.querySelector(".w27-prog")) return;
+    var M = { "Dubai": "/programme-dubai", "Bali": "/programme-bali", "Koh Samui": "/programme-samui" };
+    var st = document.createElement("style");
+    st.textContent = ".w27-prog{display:inline-block;margin:6px 0 2px 14px;font-size:14px;font-weight:600;color:#1b3a2a;text-decoration:underline;text-underline-offset:3px}.w27-prog:hover{color:#a8862a}";
+    document.head.appendChild(st);
+    [].forEach.call(document.querySelectorAll(".w27-list > li > .w27-row"), function (r) {
+      var u = M[(r.getAttribute("data-week") || "").split(",")[0]];
+      if (!u) return;
+      var a = document.createElement("a");
+      a.className = "w27-prog"; a.href = u; a.textContent = "Programme, club and daily schedule \u2192";
+      r.parentNode.appendChild(a);
+    });
   }
 
   function thanks() {
