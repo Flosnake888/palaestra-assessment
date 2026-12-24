@@ -92,7 +92,7 @@
       if (first && !faq.querySelector(".pv2-q")) {
         var add = [["Do I pay anything to reserve?", "No. You reserve by booking a free 15-minute call with Florent, one call for your whole group. Your place is confirmed after the call, and Florent then sends you the payment details for your week. If your plans change, your place moves to any other 2027 week."],
                    ["Is there a price for friends or couples?", "Yes. Two players booking together get 10% off each, three players get 15% off each, and you train in the same group. One call with Florent covers all of you."],
-                   ["How do I pay?", "Once Florent confirms your place after the call, you pay by card, Apple Pay or Google Pay through Stripe, a secure payment page. Prices are in euros; the Miami week is priced in US dollars."]];
+                   ["How do I pay?", "Once Florent confirms your place after the call, you pay by card, Apple Pay or Google Pay through Stripe, a secure payment page. All prices are in euros, Miami included."]];
         add.forEach(function (q) {
           var d = first.cloneNode(true); d.classList.add("pv2-q"); d.removeAttribute("open");
           var sm = d.querySelector("summary"), body = [].slice.call(d.children).filter(function (x) { return x !== sm; });
@@ -102,7 +102,7 @@
         });
       }
       var fix = [[/sure I will play with people at my level/i, "Your player card, two minutes before you book, tells us your level, how you play in real situations and your goals. We build groups of three players per coach from it, nine players maximum, and your coach confirms the group on day 1."],
-                 [/included in the price/i, "Palaestra weeks are coaching only: the padel programme, four hours on court a day, courts, daily video analysis and recovery, and the Palaestra app. Per person: €2,300 for the five-day weeks (Dubai, Bangkok), €2,500 for the seven-day weeks (Bali, Koh Samui, Phuket, Da Nang), $3,990 for Miami. Groups of two or three get 10% or 15% off each. Tailor-made weeks are quoted within 24 hours."]];
+                 [/included in the price/i, "Palaestra weeks are coaching only: the padel programme, four hours on court a day, courts, daily video analysis and recovery, and the Palaestra app. Per person: €2,300 for the five-day weeks (Dubai, Bangkok), €2,500 for the seven-day weeks (Bali, Koh Samui, Phuket, Da Nang), €3,490 for Miami. Groups of two or three get 10% or 15% off each. Tailor-made weeks are quoted within 24 hours."]];
       $$("details", faq).forEach(function (d) {
         var sm = d.querySelector("summary"); if (!sm) return;
         fix.forEach(function (f) { if (f[0].test(sm.textContent)) { var b = [].slice.call(d.children).filter(function (x) { return x !== sm; }); if (b.length) { b[0].textContent = f[1]; b.slice(1).forEach(function (x) { x.remove(); }); } } });

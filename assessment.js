@@ -140,7 +140,7 @@ var S = [
     {v:"bali", b:"Bali, 21 to 28 February 2027", s:"Seven days. \u20ac2,500."},
     {v:"samui", b:"Koh Samui, 11 to 17 March 2027", s:"Seven days. \u20ac2,500."},
     {v:"phuket", b:"Phuket, 4 to 10 April 2027", s:"Seven days. \u20ac2,500."},
-    {v:"miami", b:"Miami, 12 to 16 April 2027", s:"Five days. $3,990."},
+    {v:"miami", b:"Miami, 12 to 16 April 2027", s:"Five days. \u20ac3,490."},
     {v:"bangkok", b:"Bangkok, 13 to 17 May 2027", s:"Five days. \u20ac2,300."},
     {v:"danang", b:"Da Nang, 14 to 20 June 2027", s:"Seven days. \u20ac2,500."},
     {v:"both", b:"Not sure yet", s:"Tell me which week fits my game better."},
@@ -165,7 +165,7 @@ var S = [
     {v:"undecided", b:"Not sure yet, talk me through it on the call"}
    ]},
 
-  {id:"budget", kind:"one", eyebrow:"Your week", q:"A Palaestra week is 2 300 to 2 500 euros (Miami 3 990 dollars).",
+  {id:"budget", kind:"one", eyebrow:"Your week", q:"A Palaestra week is 2 300 to 2 500 euros (Miami 3 490 euros).",
    help:"Coaching, courts, video and recovery included. Flights and accommodation are on you. No hidden extras, and we never discount to fill a seat.",
    opts:[
     {v:"yes", b:"Yes, that works"},
@@ -413,7 +413,7 @@ var WEEKS = {
   bali:   {n:"Bali, 21 to 28 February 2027",  days:7, price:"€2,500", dep:"7sY7sM5HF39I6u12WW5EY0O", left:4},
   samui:  {n:"Koh Samui, 11 to 17 March 2027", days:7, price:"€2,500", dep:"aFa4gAda7bGe2dLbts5EY15"},
   phuket: {n:"Phuket, 4 to 10 April 2027",    days:7, price:"€2,500", dep:"00w5kE7PN25E3hP4105EY16"},
-  miami:  {n:"Miami, 12 to 16 April 2027",    days:5, price:"$3,990",       dep:"bJe3cw3zx6lUf0xfJI5EY17"},
+  miami:  {n:"Miami, 12 to 16 April 2027",    days:5, price:"€3,490", dep:"bJe3cw3zx6lUf0xfJI5EY17"},
   bangkok:{n:"Bangkok, 13 to 17 May 2027",    days:5, price:"€2,300", dep:"dRm8wQ4DB4dMg4B7dc5EY18"},
   danang: {n:"Da Nang, 14 to 20 June 2027",   days:7, price:"€2,500", dep:"cNibJ22vt39Ig4Bapo5EY19"}
 };
@@ -750,7 +750,7 @@ function coachBrief(){
     label({solo:"On his own",pair:"With a partner",group:"With a group of 3+",unsure:"Undecided"},A.who),
     label({own:"Books his own stay",reco:"Wants our recommendation",handled:"Wants us to handle the stay",
       undecided:"Stay to discuss"},A.stay)].join("  .  "));
-  lines.push("Budget 2300-2500 (Miami $3990): "+label({yes:"YES",maybe:"yes if the plan convinces him",no:"NOT THIS YEAR"},A.budget));
+  lines.push("Budget 2300-2500 (Miami 3490): "+label({yes:"YES",maybe:"yes if the plan convinces him",no:"NOT THIS YEAR"},A.budget));
   lines.push("");
   lines.push("-- WEAKEST --  "+low.map(L).join("  .  "));
   lines.push("-- STRONGEST -- "+high.map(L).join("  .  "));
