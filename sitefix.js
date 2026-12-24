@@ -41,7 +41,7 @@
 
   function progLinks() { // 24/12/2026 (go Florent): each week with a programme page gets a visible link under its row
     if (document.querySelector(".w27-prog")) return;
-    var M = { "Dubai": "/programme-dubai", "Bali": "/programme-bali", "Koh Samui": "/programme-samui", "Phuket": "/programme-phuket", "Miami": "/programme-miami", "Bangkok": "/programme-bangkok", "Da Nang": "/programme-danang" };
+    var M = { "Dubai": "/programme-dubai", "Bali": "/programme-bali", "Koh Samui": "/programme-samui", "Phuket": "/padel-week-phuket", "Miami": "/padel-week-miami", "Bangkok": "/padel-week-bangkok", "Da Nang": "/padel-week-danang" };
     var st = document.createElement("style");
     st.textContent = ".w27-prog{display:inline-block;margin:6px 0 2px 14px;font-size:14px;font-weight:600;color:#1b3a2a;text-decoration:underline;text-underline-offset:3px}.w27-prog:hover{color:#a8862a}";
     document.head.appendChild(st);
